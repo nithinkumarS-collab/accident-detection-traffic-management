@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accident Detection Dashboard</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f2f4f7; margin: 0; padding: 24px; }
+  .card { max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 12px;
+          padding: 32px 40px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  h1 { color: #22303c; margin-top: 0; }
+  h2 { color: #22303c; }
+  label { display: block; font-weight: bold; margin: 22px 0 8px; color: #22303c; }
+  input[type="text"], input[type="url"] { width: 100%; padding: 12px; font-size: 16px;
+          border: 1px solid #c9d2da; border-radius: 6px; box-sizing: border-box; }
+  .btn { border: 0; border-radius: 8px; padding: 14px 26px; font-size: 17px;
+         font-weight: bold; color: #fff; cursor: pointer; }
+  .btn-red { background: #c0392b; margin-top: 26px; }
+  .btn-green { background: #1e8449; }
+  .btn-deny { background: #c0392b; margin-left: 14px; }
+  .message { background: #eef6ee; border: 1px solid #b7d8b7; border-radius: 8px;
+             padding: 14px 18px; margin: 20px 0; }
+  .result img.snapshot { display:block; width:100%; max-width:900px; height:auto;
+          border:3px solid #f1c40f; border-radius:8px; margin:12px auto; }
+  .result video { max-width: 100%; border-radius: 8px; margin-top: 10px; }
+  .small { color: #555; font-size: 14px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Accident Detection &amp; Traffic Management</h1>
+  <p>Upload a video, enter the location manually, and run YOLOv8 detection.
+     If a possible accident is detected, a clip is sent to police for
+     verification. Ambulance is called only after police verification.</p>
+
+  {% if message %}
+  <div class="message">{{ message }}</div>
+  {% endif %}
+
+  <form action="/detect" method="post" enctype="multipart/form-data">
+    <label for="video">Upload video</label>
+    <input type="file" id="video" name="video" accept="video/*">
+
+    <label for="youtube_url">Or YouTube link</label>
+    <input type="url" id="youtube_url" name="youtube_url"
+           placeholder="https://youtube.com/...">
+
+    <label for="location">Location (manual for now)</label>
+    <input type="text" id="location" name="location"
+           placeholder="e.g. Hebbal Flyover, Bangalore">
+
+    <button type="submit" class="btn btn-red">Play Video &amp; Run Detection</button>
+  </form>
+
+  {% if result %}
+  <div class="result">
+    <h2>Detection Result</h2>
+    {% if result.detected %}
+      <p><strong>Possible accident detected</strong> at {{ result.location }}
+         (confidence {{ result.confidence }}, time {{ result.time }},
+         clip {{ result.clip_range }}). Clip sent to police for verification.</p>
+      {% if result.snapshot_path %}
+      <h3>Main Accident Screenshot</h3>
+      <img class="snapshot" src="/{{ result.snapshot_path }}" alt="Main accident screenshot">
+      {% endif %}
+      {% if result.clip_path %}
+      <video controls src="/{{ result.clip_path }}"></video>
+      {% endif %}
+    {% else %}
+      <p>{{ result.message }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <h2>Police Decision</h2>
+  <p>After watching the WhatsApp video, police choose one:</p>
+  <form action="/verify" method="post" style="display:inline">
+    <button type="submit" class="btn btn-green">Verify — Call Ambulance</button>
+  </form>
+  <form action="/deny" method="post" style="display:inline">
+    <button type="submit" class="btn btn-deny">Deny — False Alarm</button>
+  </form>
+
+  <p class="small">Detection uses YOLOv8 on your laptop. Police = Number 1,
+     Ambulance = Number 2. Real WhatsApp and voice call need Twilio keys in .env.</p>
+</div>
+</body>
+</html>

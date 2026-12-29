@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+venv/
+uploads/*
+!uploads/.gitkeep
+static/clip_*.mp4
+static/snapshot_*.jpg
+*.db
+yolov8n.pt
+best.pt

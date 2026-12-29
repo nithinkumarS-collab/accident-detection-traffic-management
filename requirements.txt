@@ -1,0 +1,7 @@
+flask
+opencv-python
+ultralytics
+python-dotenv
+twilio
+yt-dlp
+imageio-ffmpeg
